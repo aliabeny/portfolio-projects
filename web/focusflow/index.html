@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FocusFlow</title>
+  <meta name="description" content="A focus timer and task list that runs entirely in your browser.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#tasks-heading">Skip to tasks</a>
+
+  <header>
+    <h1>FocusFlow</h1>
+    <p>Fill the tank, pick one task, and work until it runs dry.</p>
+  </header>
+
+  <main>
+    <noscript>
+      <p class="notice">FocusFlow needs JavaScript to run the timer and save tasks. Turn it on in your browser and reload this page.</p>
+    </noscript>
+    <p class="notice" id="storage-notice" hidden>Your browser is blocking local storage, so tasks and session counts will be lost when you close this page.</p>
+
+    <section class="timer" id="timer" data-mode="focus" data-status="idle" aria-labelledby="timer-heading">
+      <h2 class="visually-hidden" id="timer-heading">Timer</h2>
+
+      <div class="modes" role="group" aria-label="Timer mode">
+        <button type="button" data-mode-button="focus" aria-pressed="true">Focus</button>
+        <button type="button" data-mode-button="break" aria-pressed="false">Break</button>
+      </div>
+
+      <div class="tank" id="tank">
+        <!-- The face is drawn twice: dark on empty glass, and light on the
+             water layer, which is clipped to the current level. -->
+        <div class="face" role="timer" aria-labelledby="timer-heading">
+          <p class="time" data-time>25:00</p>
+          <p class="phase" data-phase>Ready to focus</p>
+          <div class="ticks" data-ticks aria-hidden="true"></div>
+        </div>
+        <div class="face water" aria-hidden="true">
+          <p class="time" data-time>25:00</p>
+          <p class="phase" data-phase>Ready to focus</p>
+          <div class="ticks" data-ticks></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="button button-main" type="button" id="toggle-button">Start</button>
+        <button class="button" type="button" id="reset-button" disabled>Reset</button>
+      </div>
+      <p class="visually-hidden" id="announcer" role="status"></p>
+
+      <div class="sessions">
+        <h3>Focus sessions</h3>
+        <p><strong id="sessions-today">0</strong> finished today, <strong id="sessions-total">0</strong> in total</p>
+        <div class="session-marks" id="session-marks" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <div class="side">
+      <section aria-labelledby="tasks-heading">
+        <div class="section-head">
+          <h2 id="tasks-heading" tabindex="-1">Tasks</h2>
+          <p id="task-summary" role="status"></p>
+        </div>
+        <form class="task-form" id="task-form" novalidate>
+          <label for="task-input">New task</label>
+          <div class="field-row">
+            <input id="task-input" type="text" maxlength="120" autocomplete="off" aria-describedby="task-error">
+            <button class="button" type="submit">Add task</button>
+          </div>
+          <p class="error" id="task-error" role="alert"></p>
+        </form>
+        <ul class="tasks" id="task-list"></ul>
+        <div class="empty" id="empty-state" hidden>
+          <h3>No tasks yet</h3>
+          <p>Add one small thing you can finish in a single focus session.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="settings-heading">
+        <div class="section-head">
+          <h2 id="settings-heading">Timer settings</h2>
+        </div>
+        <form id="settings-form" novalidate>
+          <div class="durations">
+            <div>
+              <label for="focus-minutes">Focus minutes</label>
+              <input id="focus-minutes" type="number" inputmode="numeric" min="1" max="180" step="1" required aria-describedby="settings-message">
+            </div>
+            <div>
+              <label for="break-minutes">Break minutes</label>
+              <input id="break-minutes" type="number" inputmode="numeric" min="1" max="60" step="1" required aria-describedby="settings-message">
+            </div>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="auto-start">
+            <span>Start the next timer automatically</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="play-sound">
+            <span>Play a chime when time is up</span>
+          </label>
+          <button class="button" type="submit">Save settings</button>
+          <p class="settings-message" id="settings-message" role="status"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <template id="task-template">
+    <li class="task">
+      <label>
+        <input type="checkbox">
+        <span class="task-text"></span>
+      </label>
+      <button type="button" class="delete">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </li>
+  </template>
+
+  <script src="timer.js"></script>
+  <script src="storage.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

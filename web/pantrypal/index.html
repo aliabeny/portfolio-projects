@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PantryPal recipe finder</title>
+  <meta name="description" content="Search a built-in recipe collection by name or by the ingredients you already have.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#results-heading">Skip to recipes</a>
+
+  <header class="table">
+    <div class="platter">
+      <h1>PantryPal</h1>
+      <p class="platter-intro">Type what you have in the kitchen and see what you can cook.</p>
+      <form class="search" id="search-form" role="search">
+        <label for="search-input">Search by recipe name or ingredient</label>
+        <input id="search-input" type="search" placeholder="chickpeas, coconut milk" autocomplete="off" spellcheck="false" aria-describedby="search-hint">
+        <p class="search-hint" id="search-hint">Separate ingredients with commas to find recipes that use all of them.</p>
+      </form>
+    </div>
+  </header>
+
+  <main>
+    <noscript>
+      <p class="notice">PantryPal needs JavaScript to show and filter recipes. Turn it on in your browser and reload this page.</p>
+    </noscript>
+    <p class="notice" id="storage-notice" hidden>Your browser is blocking local storage, so favorites will be forgotten when you close this page.</p>
+
+    <form class="filters" id="filter-form" aria-label="Filter recipes">
+      <fieldset>
+        <legend>Category</legend>
+        <div class="chips" id="category-options"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Dietary labels</legend>
+        <div class="chips" id="diet-options"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Saved recipes</legend>
+        <div class="chips">
+          <label class="chip">
+            <input type="checkbox" id="favorites-only">
+            <span>Favorites only (<span id="favorites-count">0</span>)</span>
+          </label>
+        </div>
+      </fieldset>
+    </form>
+
+    <section aria-labelledby="results-heading">
+      <div class="results-bar">
+        <h2 id="results-heading" tabindex="-1">Recipes</h2>
+        <p id="results-count" role="status"></p>
+        <button class="text-button" type="button" id="clear-filters" hidden>Clear search and filters</button>
+      </div>
+
+      <ul class="recipes" id="recipe-list"></ul>
+
+      <div class="empty" id="empty-state" hidden>
+        <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+          <circle cx="100" cy="100" r="84" fill="#fff" stroke="#1d3f8f" stroke-width="6"/>
+          <circle cx="100" cy="100" r="58" fill="none" stroke="#cfd9ea" stroke-width="3"/>
+          <path d="M70 118c10-14 50-14 60 0" fill="none" stroke="#1d3f8f" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="80" cy="86" r="5" fill="#1d3f8f"/>
+          <circle cx="120" cy="86" r="5" fill="#1d3f8f"/>
+        </svg>
+        <div>
+          <h3 id="empty-title"></h3>
+          <p id="empty-message"></p>
+          <button class="button" type="button" id="empty-action"></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Dietary labels describe the ingredients as listed. If you have an allergy, check the packaging of what you buy.</p>
+  </footer>
+
+  <template id="card-template">
+    <li class="card">
+      <div class="cloth"></div>
+      <button class="heart" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 20.3 4.6 13a4.9 4.9 0 0 1 0-7 5 5 0 0 1 7 0l.4.5.4-.5a5 5 0 0 1 7 0 4.9 4.9 0 0 1 0 7Z"/>
+        </svg>
+      </button>
+      <div class="card-body">
+        <h3><button class="card-open" type="button" aria-haspopup="dialog"></button></h3>
+        <p class="card-time"></p>
+        <p class="card-description"></p>
+        <p class="card-match" hidden></p>
+        <ul class="labels" aria-label="Dietary labels"></ul>
+      </div>
+    </li>
+  </template>
+
+  <dialog class="recipe" id="recipe-dialog" aria-labelledby="dialog-title">
+    <div class="recipe-inner">
+      <button class="recipe-close" type="button" id="dialog-close" aria-label="Close recipe">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+      <div class="cloth" id="dialog-cloth"></div>
+      <div class="recipe-text">
+        <h2 id="dialog-title"></h2>
+        <p id="dialog-description"></p>
+        <dl class="facts">
+          <div><dt>Time</dt><dd id="dialog-time"></dd></div>
+          <div><dt>Serves</dt><dd id="dialog-servings"></dd></div>
+          <div><dt>Category</dt><dd id="dialog-category"></dd></div>
+        </dl>
+        <ul class="labels" id="dialog-labels" aria-label="Dietary labels"></ul>
+        <button class="button" type="button" id="dialog-favorite"></button>
+        <h3>Ingredients</h3>
+        <ul class="ingredients" id="dialog-ingredients"></ul>
+        <h3>Method</h3>
+        <ol class="steps" id="dialog-steps"></ol>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="recipes.js"></script>
+  <script src="plate-art.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

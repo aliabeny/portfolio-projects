@@ -1,0 +1,22 @@
+# Compiled C output
+*.o
+*.obj
+*.out
+*.exe
+*.dSYM/
+/c/producer-consumer-semaphores/producer_consumer
+
+# Core dumps and profiling data
+core
+core.*
+vgcore.*
+*.gcda
+*.gcno
+
+# Editors and operating systems
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db

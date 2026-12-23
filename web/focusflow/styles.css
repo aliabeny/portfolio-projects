@@ -1,0 +1,499 @@
+/* FocusFlow: a water clock. The tank drains as the timer runs. */
+
+:root {
+  --mist: #dfe9e7;
+  --glass: #f7fbfa;
+  --ink: #10292c;
+  --ink-soft: #3f5a5d;
+  --petrol: #0d5c63;
+  --amber: #f2b84b;
+  --alarm: #9c2f20;
+  --line: #a9bfbc;
+  --display: Bahnschrift, "DIN Alternate", "Franklin Gothic Medium", "Roboto Condensed", "Nimbus Sans Narrow", "Liberation Sans Narrow", "Arial Narrow", sans-serif;
+  --body: "Gill Sans", "Gill Sans MT", Optima, Candara, "Segoe UI", "Noto Sans", "Liberation Sans", sans-serif;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--mist);
+  color: var(--ink);
+  font: 1.0625rem/1.5 var(--body);
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+ul {
+  list-style: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--alarm);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 10;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.6rem 1rem;
+  background: var(--ink);
+  color: #fff;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* ---------- Page layout ---------- */
+
+header,
+main {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  padding-block: 1.75rem 1.25rem;
+}
+
+h1 {
+  font-size: 2.25rem;
+  letter-spacing: -0.01em;
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 2rem clamp(2rem, 5vw, 4.5rem);
+  padding-bottom: 3rem;
+}
+
+.notice {
+  grid-column: 1 / -1;
+  padding: 0.75rem 1rem;
+  border-left: 6px solid var(--alarm);
+  background: var(--glass);
+}
+
+/* ---------- Timer ---------- */
+
+.modes {
+  display: flex;
+  gap: 0.25rem;
+}
+
+/* The mode buttons sit on the tank like tabs. */
+.modes button {
+  min-height: 3rem;
+  padding: 0 1.75rem;
+  border: 4px solid transparent;
+  border-bottom: 0;
+  background: none;
+  font-family: var(--display);
+  font-size: 1.25rem;
+}
+
+.modes button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.modes button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+  text-decoration: none;
+}
+
+.tank {
+  --level: 1;
+  --water: var(--petrol);
+  --on-water: #ffffff;
+  position: relative;
+  height: clamp(18rem, 52vh, 30rem);
+  overflow: hidden;
+  container-type: inline-size;
+  border: 4px solid var(--ink);
+  border-radius: 0 0 1.75rem 1.75rem;
+  background: var(--glass);
+}
+
+.timer[data-mode="break"] .tank {
+  --water: var(--amber);
+  --on-water: var(--ink);
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.water {
+  background: var(--water);
+  color: var(--on-water);
+  clip-path: inset(calc((1 - var(--level)) * 100%) 0 0 0);
+  transition: clip-path 0.3s linear;
+}
+
+.time {
+  font-family: var(--display);
+  font-size: clamp(5rem, 31cqi, 14rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.timer[data-long="true"] .time {
+  font-size: clamp(3rem, 23cqi, 11rem);
+}
+
+.phase {
+  font-size: 1.375rem;
+}
+
+/* Each mark sits at the water level for that many minutes left. */
+.ticks {
+  position: absolute;
+  inset: 0;
+}
+
+.ticks span {
+  position: absolute;
+  right: 0.75rem;
+  padding-right: 1.5rem;
+  font-family: var(--display);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transform: translateY(50%);
+}
+
+.ticks span::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  right: -0.75rem;
+  width: 1.75rem;
+  height: 2px;
+  background: currentColor;
+}
+
+.controls {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.button {
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.5rem;
+  background: var(--glass);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.button:hover:not(:disabled) {
+  background: #fff;
+  box-shadow: inset 0 -4px 0 var(--ink);
+}
+
+.button:disabled {
+  border-color: var(--line);
+  background: none;
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
+.button-main {
+  flex: 1;
+  min-height: 4rem;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--display);
+  font-size: 1.5rem;
+}
+
+.button-main:hover:not(:disabled) {
+  background: #1c4348;
+  box-shadow: none;
+}
+
+.controls .button:not(.button-main) {
+  min-height: 4rem;
+  padding-inline: 1.75rem;
+}
+
+.sessions {
+  margin-top: 1.75rem;
+}
+
+.sessions h3 {
+  font-size: 1.25rem;
+}
+
+.sessions strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* One small full tank for each session finished today. */
+.session-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.session-marks i {
+  width: 1.1rem;
+  height: 1.5rem;
+  border: 2px solid var(--ink);
+  border-top-width: 5px;
+  border-top-color: var(--glass);
+  border-radius: 0 0 0.3rem 0.3rem;
+  background: var(--petrol);
+}
+
+/* ---------- Tasks and settings ---------- */
+
+.side {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 4px solid var(--ink);
+}
+
+.section-head h2 {
+  font-size: 1.5rem;
+}
+
+form label {
+  font-weight: 600;
+}
+
+input[type="text"],
+input[type="number"] {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.25rem;
+  padding: 0 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--alarm);
+}
+
+input[type="checkbox"] {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--petrol);
+}
+
+.field-row {
+  display: flex;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.field-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.error {
+  color: var(--alarm);
+  font-weight: 600;
+}
+
+.tasks {
+  margin-top: 0.75rem;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.task label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+
+.task-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.task input:checked + .task-text {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+}
+
+.delete {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+}
+
+.delete:hover {
+  background: var(--glass);
+  color: var(--alarm);
+}
+
+.delete svg {
+  width: 1.25rem;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.empty {
+  margin-top: 1rem;
+  padding: 1.25rem;
+  border: 2px dashed var(--ink-soft);
+  border-radius: 0 0 1.25rem 1.25rem;
+}
+
+.empty h3 {
+  margin-bottom: 0.25rem;
+  font-size: 1.25rem;
+}
+
+.durations {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+#settings-form .button {
+  margin-top: 0.75rem;
+}
+
+.settings-message {
+  min-height: 1.5em;
+  margin-top: 0.5rem;
+}
+
+/* ---------- Small screens and preferences ---------- */
+
+@media (max-width: 54rem) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tank {
+    height: clamp(15rem, 44vh, 22rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .water {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .water {
+    display: none;
+  }
+
+  .modes button[aria-pressed="true"] {
+    border-color: Highlight;
+  }
+}

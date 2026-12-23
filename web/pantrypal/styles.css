@@ -1,0 +1,619 @@
+/* PantryPal: white enamelware with a cobalt rim, on gingham cloth. */
+
+:root {
+  --enamel: #ffffff;
+  --surface: #f1f5fb;
+  --ink: #14213d;
+  --ink-soft: #46536e;
+  --cobalt: #1d3f8f;
+  --tomato: #c92a1e;
+  --line: #cfd9ea;
+  --check: 24px;
+  --display: ui-rounded, "Arial Rounded MT Bold", "Hiragino Maru Gothic ProN", Quicksand, Nunito, "Trebuchet MS", sans-serif;
+  --body: "Avenir Next", Avenir, "Segoe UI", Candara, "Noto Sans", "Liberation Sans", sans-serif;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--enamel);
+  color: var(--ink);
+  font: 1rem/1.55 var(--body);
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+ul {
+  list-style: none;
+}
+
+fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--tomato);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 10;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.6rem 1rem;
+  background: var(--ink);
+  color: #fff;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* ---------- Gingham ---------- */
+
+/* Two half-transparent stripe layers cross to make the darker checks. */
+.table,
+.cloth,
+.swatch {
+  --thread: 29 63 143;
+  background-color: #fff;
+  background-image:
+    linear-gradient(90deg, rgb(var(--thread) / 0.42) 50%, transparent 50%),
+    linear-gradient(rgb(var(--thread) / 0.42) 50%, transparent 50%);
+  background-size: var(--check) var(--check);
+}
+
+[data-category="Breakfast"] { --thread: 238 178 30; }
+[data-category="Lunch"] { --thread: 74 142 82; }
+[data-category="Dinner"] { --thread: 216 56 43; }
+[data-category="Dessert"] { --thread: 221 98 146; }
+[data-category="Snack"] { --thread: 52 146 176; }
+
+/* ---------- Header ---------- */
+
+.table {
+  --check: 56px;
+  padding: clamp(1.5rem, 3vw, 2.25rem) 1rem;
+}
+
+.platter {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 2.5vw, 2rem) clamp(1.25rem, 10vw, 8rem);
+  border: 10px solid var(--cobalt);
+  border-radius: clamp(2.5rem, 20vw, 12rem);
+  background: var(--enamel);
+  box-shadow: 8px 14px 0 rgb(20 33 61 / 0.22);
+  text-align: center;
+}
+
+h1 {
+  color: var(--cobalt);
+  font-size: clamp(2.75rem, 9vw, 5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.platter-intro {
+  max-width: 64ch;
+  margin: 0.5rem auto 1rem;
+  font-size: 1.125rem;
+  text-wrap: balance;
+}
+
+.search label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.search input {
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.5rem 1.5rem;
+  border: 3px solid var(--cobalt);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 1.125rem;
+}
+
+.search input::placeholder {
+  color: #66728a;
+  opacity: 1;
+}
+
+.search-hint {
+  margin-top: 0.6rem;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  text-wrap: balance;
+}
+
+/* ---------- Filters ---------- */
+
+main,
+footer {
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 4vw, 2.5rem);
+}
+
+.notice {
+  margin-top: 1.5rem;
+  padding: 0.75rem 1rem;
+  border-left: 6px solid var(--tomato);
+  background: #fdeceb;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 2.5rem;
+  padding: 1.5rem 0;
+}
+
+legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  position: relative;
+  cursor: pointer;
+}
+
+/* The real input stays on top of the chip, so it remains clickable and focusable. */
+.chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.chip > span {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.25rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.chip:hover > span {
+  border-color: var(--cobalt);
+}
+
+.chip input:checked + span {
+  border-color: var(--cobalt);
+  background: var(--cobalt);
+  color: #fff;
+}
+
+.chip input:focus-visible + span {
+  outline: 3px solid var(--tomato);
+  outline-offset: 3px;
+}
+
+.swatch {
+  --check: 10px;
+  width: 20px;
+  height: 20px;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+}
+
+/* ---------- Results ---------- */
+
+.results-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  margin-bottom: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 4px solid var(--cobalt);
+}
+
+.results-bar h2 {
+  font-size: 1.75rem;
+}
+
+.results-bar p {
+  color: var(--ink-soft);
+}
+
+.text-button {
+  min-height: 2.75rem;
+  margin-left: auto;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--cobalt);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.recipes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 2.5rem 1.75rem;
+}
+
+.card {
+  position: relative;
+}
+
+.cloth {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.card .cloth {
+  aspect-ratio: 5 / 4;
+}
+
+.cloth svg {
+  width: 72%;
+  overflow: visible;
+}
+
+.card-body {
+  padding-top: 0.9rem;
+}
+
+.card h3 {
+  font-size: 1.3125rem;
+}
+
+.card-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  text-align: left;
+}
+
+/* Makes the whole card open the recipe while keeping a single button. */
+.card-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.card:hover .card-open {
+  color: var(--cobalt);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+
+.card-open:focus-visible {
+  outline: none;
+}
+
+.card-open:focus-visible::after {
+  outline: 3px solid var(--tomato);
+  outline-offset: 6px;
+}
+
+.card-time {
+  margin-top: 0.2rem;
+  color: var(--ink-soft);
+}
+
+.card-description {
+  margin-top: 0.4rem;
+}
+
+.card-match {
+  margin-top: 0.5rem;
+  color: var(--cobalt);
+  font-weight: 600;
+}
+
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+}
+
+.labels li {
+  padding: 0.1rem 0.6rem;
+  border-radius: 4px;
+  background: #e3ebf8;
+  font-size: 0.875rem;
+}
+
+.heart {
+  position: absolute;
+  z-index: 1;
+  top: 0.6rem;
+  right: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 2.875rem;
+  height: 2.875rem;
+  padding: 0;
+  border: 3px solid var(--cobalt);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.heart svg {
+  width: 1.4rem;
+  fill: none;
+  stroke: var(--cobalt);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.heart:hover svg {
+  stroke: var(--tomato);
+}
+
+.heart[aria-pressed="true"] svg {
+  fill: var(--tomato);
+  stroke: var(--tomato);
+}
+
+/* ---------- Empty state ---------- */
+
+.empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem 2.5rem;
+  padding: 2rem clamp(1rem, 4vw, 3rem);
+  background: var(--surface);
+}
+
+.empty svg {
+  width: 9rem;
+}
+
+.empty > div {
+  flex: 1 1 16rem;
+}
+
+.empty h3 {
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.empty p {
+  margin: 0.4rem 0 1.1rem;
+}
+
+.button {
+  min-height: 2.875rem;
+  padding: 0.4rem 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cobalt);
+  color: #fff;
+  font-weight: 600;
+}
+
+.button:hover {
+  background: #142f70;
+}
+
+/* ---------- Recipe dialog ---------- */
+
+.recipe {
+  width: min(60rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  overflow-y: auto;
+  border: 8px solid var(--cobalt);
+  border-radius: 28px;
+  background: #fff;
+  color: inherit;
+}
+
+.recipe::backdrop {
+  background: rgb(20 33 61 / 0.6);
+}
+
+.recipe-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+.recipe .cloth {
+  align-items: start;
+  padding-top: 2.5rem;
+}
+
+.recipe .cloth svg {
+  position: sticky;
+  top: 2.5rem;
+  width: 82%;
+}
+
+.recipe-text {
+  padding: 2rem clamp(1.25rem, 4vw, 2.5rem) 2.5rem;
+}
+
+.recipe-close {
+  position: absolute;
+  z-index: 1;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.recipe-close svg {
+  width: 1.25rem;
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.recipe h2 {
+  margin-bottom: 0.6rem;
+  padding-right: 2.5rem;
+  color: var(--cobalt);
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+}
+
+.recipe h3 {
+  margin: 1.75rem 0 0.6rem;
+  font-size: 1.25rem;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin-top: 1rem;
+}
+
+.facts dt {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.facts dd {
+  font-weight: 600;
+}
+
+.recipe .button {
+  margin-top: 1.25rem;
+}
+
+.ingredients li {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.steps {
+  padding-left: 1.5rem;
+}
+
+.steps li {
+  padding-left: 0.4rem;
+}
+
+.steps li + li {
+  margin-top: 0.7rem;
+}
+
+.steps li::marker {
+  color: var(--cobalt);
+  font-weight: 700;
+}
+
+footer {
+  margin-top: 3.5rem;
+  padding-block: 1.5rem 2.5rem;
+  color: var(--ink-soft);
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 44rem) {
+  .table {
+    --check: 40px;
+  }
+
+  .platter {
+    padding-inline: 1.25rem;
+    border-width: 7px;
+    border-radius: 2.75rem;
+  }
+
+  .recipe-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .recipe .cloth {
+    padding: 1.25rem 0;
+  }
+
+  .recipe .cloth svg {
+    position: static;
+    width: 11rem;
+  }
+}
+
+/* Keep selected chips and hearts distinguishable in high contrast mode. */
+@media (forced-colors: active) {
+  .chip input:checked + span {
+    border-color: Highlight;
+    outline: 2px solid Highlight;
+  }
+
+  .heart[aria-pressed="true"] svg {
+    fill: Highlight;
+  }
+}
