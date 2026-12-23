@@ -6,7 +6,7 @@ A recipe finder that starts from what is already in the kitchen. Type a few ingr
 
 ## Features
 
-- A built-in collection of 18 recipes with ingredients, quantities, method, time, category and dietary labels
+- A built-in collection of 20 recipes with ingredients, quantities, method, time, category and dietary labels
 - Search by recipe name or ingredient, with the matching ingredients shown on each card
 - Filters for category, one or more dietary labels, and favorites
 - Favorites that are still there after you close the browser
