@@ -11,6 +11,66 @@
  */
 const RECIPES = [
   {
+    id: "garlic-spaghetti",
+    name: "Garlic chili spaghetti",
+    description: "Spaghetti tossed in olive oil with golden garlic and a little heat.",
+    category: "Dinner",
+    minutes: 20,
+    servings: 2,
+    diets: ["Vegetarian", "Vegan", "Dairy-free"],
+    ingredients: [
+      { amount: "200 g", name: "dried spaghetti (egg-free)" },
+      { amount: "5 tbsp", name: "olive oil" },
+      { amount: "5 cloves", name: "garlic, thinly sliced" },
+      { amount: "1/2 tsp", name: "chili flakes" },
+      { amount: "A handful", name: "fresh parsley, chopped" }
+    ],
+    steps: [
+      "Cook the spaghetti in salted water following the packet. Save a cup of the cooking water, then drain.",
+      "Warm the oil and garlic in a wide pan over low heat for 3 minutes, until pale gold. Stir in the chili flakes.",
+      "Add the spaghetti and a splash of the cooking water. Toss until glossy, then stir in the parsley."
+    ],
+    art: {
+      vessel: "bowl",
+      food: "noodles",
+      base: "#e3b65c",
+      pieces: [
+        { shape: "dot", color: "#c0331f", count: 14, size: 2 },
+        { shape: "leaf", color: "#3d7a4a", count: 12, size: 6 }
+      ]
+    }
+  },
+  {
+    id: "tomato-scrambled-eggs",
+    name: "Tomato scrambled eggs",
+    description: "Soft scrambled eggs folded through onions and tomatoes cooked down until sweet.",
+    category: "Breakfast",
+    minutes: 15,
+    servings: 2,
+    diets: ["Vegetarian", "Gluten-free", "Dairy-free"],
+    ingredients: [
+      { amount: "2 tbsp", name: "vegetable oil" },
+      { amount: "1", name: "onion, chopped" },
+      { amount: "3", name: "tomatoes, chopped" },
+      { amount: "4", name: "eggs, beaten" },
+      { amount: "1/4 tsp", name: "salt" }
+    ],
+    steps: [
+      "Heat the oil in a frying pan over medium heat and cook the onion for 5 minutes, until soft.",
+      "Add the tomatoes and salt and cook for 5 minutes, until most of the liquid has gone.",
+      "Pour in the eggs and stir gently for 2 to 3 minutes, until set."
+    ],
+    art: {
+      vessel: "skillet",
+      base: "#f3c64a",
+      pieces: [
+        { shape: "chunk", color: "#f9dc7c", count: 14, size: 9 },
+        { shape: "chunk", color: "#d8402c", count: 9, size: 7 },
+        { shape: "leaf", color: "#3d7a4a", count: 8, size: 5 }
+      ]
+    }
+  },
+  {
     id: "shakshuka",
     name: "Skillet shakshuka",
     description: "Eggs poached in a cumin-spiced tomato and pepper sauce, served straight from the pan.",
